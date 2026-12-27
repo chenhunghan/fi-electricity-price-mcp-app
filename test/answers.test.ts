@@ -33,7 +33,7 @@ describe("the prices of a day", () => {
     expect(said.split("\n")).toEqual([
       "Now, 18:15–18:30: 22.72 c/kWh with VAT. The hour from 18:00: 22.78.",
       "Today, Wednesday 10 February: average 8.91, lowest 1.25 (03:00–03:15 (over), 04:00–04:15 (over)), highest 22.97 (18:45–19:00).",
-      "Cheap: 00:00–06:00 (over), 23:00–24:00, on average 2.30. Dear: 17:00–20:00, on average 20.27. The other hours: 6.46 to 15.25.",
+      "Cheap: 00:00–06:00 (over), 23:00–24:00, on average 2.30. Dear: 17:00–20:00, on average 20.27. The other hours: 6.46 to 15.25 (08:00–09:00 (over)).",
       "The 7 days before had 8.91 on average: this day is about the same.",
       "Tomorrow is out too: average 8.91, highest 22.97 (18:45–19:00).",
       `${BY_HOUR}${HOURS}.`,
@@ -188,7 +188,7 @@ describe("the prices of a day", () => {
   test("an hour with a quarter that isn't known is named beside the cheap and dear parts, with what's known when that's the day's highest", async () => {
     const at = await on(...EVENING);
     at.hosts.price = (t) => ([momentAt("2027-02-11", "18:15"), momentAt("2027-02-11", "10:30"), momentAt("2027-02-11", "12:00"), momentAt("2027-02-11", "12:15"), momentAt("2027-02-11", "12:30"), momentAt("2027-02-11", "12:45")].includes(t) ? null : usual(t));
-    expect(await at.answers.prices({ day: "tomorrow" })).toMatch(/\nCheap: .* Dear: .*16:00–18:00, 19:00–20:00, .* Not among these, as a quarter of each isn't known: 10:00–11:00, 18:00–19:00 \(22\.59 \? 22\.84 22\.97\)\.\n/);
+    expect(await at.answers.prices({ day: "tomorrow" })).toMatch(/\nCheap: .* Dear: .*16:00–18:00, 19:00–20:00, .* Not among these, as not all quarters of each are known: 10:00–11:00, 18:00–19:00 \(22\.59 \? 22\.84 22\.97\)\.\n/);
     // Nothing is asked again for a day that's over
     at.go("2027-02-12 09:00");
     const over = await at.answers.prices({ day: "yesterday" });
@@ -200,7 +200,22 @@ describe("the prices of a day", () => {
     const at = await on("2027-02-10", "15:00");
     at.hosts.price = eveningOf;
     const said = await at.answers.prices({ day: "2027-02-10" });
-    expect(said).toContain("\nCheap: 00:00–06:00 (over), on average 5.00. Dear: 17:00–20:00, on average 100.00. The other hours: 9.00 to 12.00.\n");
+    expect(said).toContain("\nCheap: 00:00–06:00 (over), on average 5.00. Dear: 17:00–20:00, on average 100.00. The other hours: 9.00 to 12.00 (12:00–17:00, 20:00–24:00).\n");
+  });
+
+  test("a second peak beside a higher one is told with its times, and one that's no peak isn't", async () => {
+    const day = async (peak: number, hours = [8]) => {
+      const at = await on("2027-02-10", "12:00");
+      at.hosts.price = (t) => {
+        const hour = Number(clock(t).slice(0, 2));
+        return vat(hour === 18 ? 100 : hours.includes(hour) ? peak : hour < 6 ? 3 : 9);
+      };
+      return at.answers.prices({});
+    };
+    expect(await day(45.18)).toContain(" The other hours: 9.00 to 45.18 (08:00–09:00 (over)).\n");
+    expect(await day(45.18, [8, 10, 14, 16, 20])).toContain(" The other hours: 9.00 to 45.18 (14:00–15:00, 16:00–17:00, 20:00–21:00 and 2 other times).\n");
+    expect(await day(10)).toContain(" The other hours: 9.00 to 10.00 (08:00–09:00 (over)).\n");
+    expect(await day(9.99)).toContain(" The other hours: 9.00 to 9.99.\n");
   });
 
   test("a side that isn't there isn't told, and what the other hours cost is", async () => {

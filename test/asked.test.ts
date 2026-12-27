@@ -56,6 +56,16 @@ describe("a time", () => {
   });
 });
 
+test("to start at a time of the hour that comes twice, asked in its second one, is still to come", () => {
+  const start = (text: string, now: string) => sayMoment(startOfWork(text, Date.parse(now)));
+  for (const text of ["03:30", "today 03:30"]) expect(start(text, "2026-10-25T03:10:00+02:00")).toBe("Sun 25 October 03:30 (second)");
+  // In the first one it has just passed, so it's now
+  expect(start("03:05", "2026-10-25T03:10:00+03:00")).toBe("Sun 25 October 03:10 (first)");
+  expect(start("03:05", "2026-10-25T03:10:00+02:00")).toBe("Sun 25 October 03:10 (second)");
+  expect(start("2026-10-25T03:30:00+03:00", "2026-10-25T03:10:00+02:00")).toBe("Sun 25 October 03:10 (second)");
+  expect(start("02:50", "2026-10-25T03:10:00+02:00")).toBe("Mon 26 October 02:50");
+});
+
 describe("the work", () => {
   const MINUTE = 60_000;
   test.each([

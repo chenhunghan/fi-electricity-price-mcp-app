@@ -104,7 +104,7 @@ export const round = (cents: number): number => Math.round(cents * 100) / 100;
  * mustn't make all others cheap. A side is there only when its end is at least `least`
  * away from the median. `others` are the hours in neither.
  */
-export function parts(hours: Hour[], least: number): { cheap: Part | undefined; dear: Part | undefined; others: { low: number; high: number } | undefined } | undefined {
+export function parts(hours: Hour[], least: number): { cheap: Part | undefined; dear: Part | undefined; others: { low: number; high: number } | undefined; middle: number } | undefined {
   const known = hours.flatMap(({ at, price }) => (price === undefined ? [] : [{ at, price }]));
   if (!known.length) return undefined;
   const all = known.map(({ price }) => price);
@@ -116,5 +116,5 @@ export function parts(hours: Hour[], least: number): { cheap: Part | undefined; 
     return of.length ? { spans: joined(of.map(({ at }) => at), HOUR), price: mean(of.map(({ price }) => price)) } : undefined;
   };
   const rest = all.filter((p) => !isCheap(p) && !isDear(p));
-  return { cheap: part(isCheap), dear: part(isDear), others: rest.length ? { low: Math.min(...rest), high: Math.max(...rest) } : undefined };
+  return { cheap: part(isCheap), dear: part(isDear), others: rest.length ? { low: Math.min(...rest), high: Math.max(...rest) } : undefined, middle };
 }

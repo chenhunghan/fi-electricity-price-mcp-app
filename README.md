@@ -17,7 +17,7 @@ The day-ahead exchange price for Finland, for each quarter hour: today, tomorrow
 
 > Now, 18:15–18:30: 22.72 c/kWh with VAT. The hour from 18:00: 22.78.
 > Today, Wednesday 10 February: average 8.91, lowest 1.25 (03:00–03:15 (over), 04:00–04:15 (over)), highest 22.97 (18:45–19:00).
-> Cheap: 00:00–06:00 (over), 23:00–24:00, on average 2.30. Dear: 17:00–20:00, on average 20.27. The other hours: 6.46 to 15.25.
+> Cheap: 00:00–06:00 (over), 23:00–24:00, on average 2.30. Dear: 17:00–20:00, on average 20.27. The other hours: 6.46 to 15.25 (08:00–09:00 (over)).
 
 - **The price is in cents per kWh with VAT**, 25.5 % since September 2024.
 - **It isn't your whole bill.** Your seller's margin, transfer and electricity tax come on top.
