@@ -11,7 +11,7 @@
   },
   "about": {
     "en": "Tells the exchange price of electricity in Finland for each quarter hour: today, tomorrow once it's out, and the last 7 days. It finds the cheapest time for a dishwasher, a sauna or a car's charging, and says what waiting saves. Prices are in cents per kWh with VAT, but without VAT when they're below zero. The seller's margin, transfer and electricity tax come on top. The prices are from Volton's open feed. Neither Volton, Nord Pool nor any electricity company made, checked or approved it.",
-    "fi": "Kertoo pörssisähkön hinnan Suomessa varttitunneittain: tänään, huomenna, kun hinnat on julkaistu, ja seitsemän viime päivän ajalta. Etsii halvimman ajan astianpesukoneelle, saunalle tai auton lataukselle ja kertoo, paljonko odottaminen säästää. Hinnat ovat sentteinä kilowattitunnilta ja sisältävät arvonlisäveron, paitsi miinushinnat. Päälle tulevat myyjän marginaali, sähkönsiirto ja sähkövero. Hinnat ovat Voltonin avoimesta aineistosta. Volton, Nord Pool tai mikään sähköyhtiö ei ole tehnyt, tarkistanut tai hyväksynyt tätä."
+    "fi": "Kertoo pörssisähkön hinnan Suomessa vartin tarkkuudella: tänään, huomenna, kun hinnat on julkaistu, ja seitsemän viime päivän ajalta. Etsii halvimman ajan astianpesukoneelle, saunalle tai auton lataukselle ja kertoo, paljonko odottaminen säästää. Hinnat ovat sentteinä kilowattitunnilta ja sisältävät arvonlisäveron. Miinushintoihin veroa ei ole lisätty. Päälle tulevat myyjän marginaali, sähkönsiirto ja sähkövero. Hinnat ovat Voltonin avoimesta aineistosta. Volton, Nord Pool tai mikään sähköyhtiö ei ole tehnyt, tarkistanut tai hyväksynyt tätä."
   },
   "examples": {
     "en": [
@@ -72,7 +72,7 @@
       "url": "https://public-data.volton.energy/",
       "covers": {
         "en": "The day-ahead exchange prices for Finland by the quarter hour. VAT and averages are added here",
-        "fi": "Suomen pörssisähkön vuorokausihinnat varttitunneittain. Arvonlisävero ja keskiarvot on laskettu täällä"
+        "fi": "Suomen pörssisähkön hinnat vartin tarkkuudella, julkaistaan edellisenä päivänä. Arvonlisävero ja keskiarvot on laskettu tällä palvelimella"
       },
       "licence": {
         "en": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Volton says that it's based on Elering, Baltic Transparency Dashboard and ENTSO-E public data. The prices are made at the exchange, and it isn't settled whether everybody may pass them on",

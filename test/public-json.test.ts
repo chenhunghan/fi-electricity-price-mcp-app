@@ -32,6 +32,7 @@ test("knows nothing of where it's listed, and says what the source allows", () =
   for (const said of [licence.en, licence.fi]) expect(said).toMatch(/^CC BY 4\.0 \(.*Elering.*Baltic Transparency Dashboard.*ENTSO-E/);
   expect([licence.en, licence.fi]).toEqual([expect.stringContaining("it isn't settled whether everybody may pass them on"), expect.stringContaining("eikä ole varmaa, saako niitä jakaa vapaasti eteenpäin")]);
   expect(readFileSync("docs/sources.md", "utf8")).toContain("CC BY 4.0");
+  expect(about.sources[0]!.covers.fi).toBe("Suomen pörssisähkön hinnat vartin tarkkuudella, julkaistaan edellisenä päivänä. Arvonlisävero ja keskiarvot on laskettu tällä palvelimella");
   // One price for the whole of Finland
   expect(about.places).toEqual([]);
 });
@@ -39,7 +40,7 @@ test("knows nothing of where it's listed, and says what the source allows", () =
 test("says in both languages what the prices are, and when they come", () => {
   const { en, fi } = { en: JSON.stringify([about.about.en, about.questions.en, about.cannot.en]), fi: JSON.stringify([about.about.fi, about.questions.fi, about.cannot.fi]) };
   for (const said of ["cents per kWh with VAT", "without VAT when they're below zero", "margin, transfer and electricity tax", "With a fixed price", `at about ${USUAL}`, `by about ${HERE}`, `the last ${BACK} days`, `more than ${BACK} days ago`]) expect(en).toContain(said);
-  for (const said of ["sentteinä kilowattitunnilta", "sisältävät arvonlisäveron, paitsi miinushinnat", "marginaali, sähkönsiirto ja sähkövero", "kiinteähintaista", `noin kello ${USUAL.slice(0, 2)}`, `noin kello ${HERE.replace(":", ".")}`, "seitsemän viime päivän"]) expect(fi).toContain(said);
+  for (const said of ["sentteinä kilowattitunnilta", "vartin tarkkuudella", "sisältävät arvonlisäveron. Miinushintoihin veroa ei ole lisätty.", "marginaali, sähkönsiirto ja sähkövero", "kiinteähintaista", `noin kello ${USUAL.slice(0, 2)}`, `noin kello ${HERE.replace(":", ".")}`, "seitsemän viime päivän"]) expect(fi).toContain(said);
   expect(BACK).toBe(7);
 });
 
