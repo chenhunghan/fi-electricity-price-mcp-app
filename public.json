@@ -1,0 +1,114 @@
+{
+  "$schema": "./public.schema.json",
+  "name": "io.github.chenhunghan/fi-electricity-price-mcp-app",
+  "title": {
+    "en": "Electricity price in Finland (unofficial)",
+    "fi": "Pörssisähkön hinta Suomessa (epävirallinen)"
+  },
+  "description": {
+    "en": "Finland's electricity exchange price: today, tomorrow, and the cheapest time to use it.",
+    "fi": "Pörssisähkön hinta Suomessa tänään ja huomenna sekä halvin aika käyttää sähköä."
+  },
+  "about": {
+    "en": "Tells the exchange price of electricity in Finland for each quarter hour: today, tomorrow once it's out, and the last 7 days. It finds the cheapest time for a dishwasher, a sauna or a car's charging, and says what waiting saves. Prices are in cents per kWh with VAT, but without VAT when they're below zero. The seller's margin, transfer and electricity tax come on top. The prices are from Volton's open feed. Neither Volton, Nord Pool nor any electricity company made, checked or approved it.",
+    "fi": "Kertoo pörssisähkön hinnan Suomessa varttitunneittain: tänään, huomenna, kun hinnat on julkaistu, ja seitsemän viime päivän ajalta. Etsii halvimman ajan astianpesukoneelle, saunalle tai auton lataukselle ja kertoo, paljonko odottaminen säästää. Hinnat ovat sentteinä kilowattitunnilta ja sisältävät arvonlisäveron, paitsi miinushinnat. Päälle tulevat myyjän marginaali, sähkönsiirto ja sähkövero. Hinnat ovat Voltonin avoimesta aineistosta. Volton, Nord Pool tai mikään sähköyhtiö ei ole tehnyt, tarkistanut tai hyväksynyt tätä."
+  },
+  "examples": {
+    "en": [
+      "When is electricity cheap today, and when is it dear?",
+      "When should I start the dishwasher tonight, and what does waiting save?",
+      "The car needs 30 kWh by 7 in the morning, and charges with 11 kW. When is it cheapest?",
+      "Does tomorrow have a dear evening or hours below zero?"
+    ],
+    "fi": [
+      "Milloin sähkö on tänään halpaa ja milloin kallista?",
+      "Milloin astianpesukone kannattaa käynnistää tänä iltana, ja paljonko odottaminen säästää?",
+      "Auto tarvitsee 30 kWh aamuseitsemään mennessä, ja latausteho on 11 kW. Milloin lataus on halvinta?",
+      "Onko sähkö huomenillalla kallista, tai onko hinta jossain vaiheessa miinuksella?"
+    ]
+  },
+  "questions": {
+    "en": [
+      {
+        "q": "What does electricity cost in Finland right now?",
+        "a": "Ask an AI assistant that this server is connected to. It tells the exchange price of this quarter hour and of this hour in cents per kWh with VAT, and how the day compares with the days before it."
+      },
+      {
+        "q": "When do tomorrow's electricity prices come out?",
+        "a": "The exchange usually publishes them at about 14:00 Finnish time, sometimes hours later. This server has them by about 14:30 on a usual day. Until then it says that they aren't out yet, and when to ask again."
+      },
+      {
+        "q": "Why isn't this the price on my bill?",
+        "a": "This is the exchange price with VAT. Your seller adds its margin, and you pay for transfer and electricity tax too. Some contracts are billed by the hour, which is the average of four quarters, others by the quarter. With a fixed price, the exchange price doesn't change your bill."
+      },
+      {
+        "q": "What does a price below zero mean?",
+        "a": "There's more electricity than anybody needs, and the exchange pays for using it. It's shown without VAT. Transfer, electricity tax and the seller's margin still cost, so using electricity is rarely free."
+      }
+    ],
+    "fi": [
+      {
+        "q": "Paljonko sähkö maksaa juuri nyt?",
+        "a": "Kysy tekoälyavustajalta, johon tämä palvelin on yhdistetty. Se kertoo kuluvan vartin ja kuluvan tunnin pörssihinnan sentteinä kilowattitunnilta, arvonlisävero mukana, ja vertaa päivän hintaa edellisiin päiviin."
+      },
+      {
+        "q": "Milloin huomisen sähkön hinnat julkaistaan?",
+        "a": "Sähköpörssi julkaisee ne yleensä noin kello 14, joskus tunteja myöhemmin. Tavallisena päivänä ne ovat tällä palvelimella noin kello 14.30. Siihen asti palvelin kertoo, ettei hintoja ole vielä julkaistu ja milloin kannattaa kysyä uudelleen."
+      },
+      {
+        "q": "Miksi hinta ei ole sama kuin laskussani?",
+        "a": "Tämä on pörssihinta, jossa on mukana arvonlisävero. Sähkönmyyjä lisää siihen marginaalinsa, ja lisäksi maksat sähkönsiirrosta ja sähköverosta. Osa sopimuksista laskutetaan tunnin hinnalla, joka on neljän vartin keskiarvo, osa vartin hinnalla. Jos sähkösi on kiinteähintaista, pörssihinta ei vaikuta laskuusi."
+      },
+      {
+        "q": "Mitä miinushintainen sähkö tarkoittaa?",
+        "a": "Sähköä on tarjolla enemmän kuin sitä tarvitaan, ja pörssi maksaa sen käytöstä. Miinushinta näytetään ilman arvonlisäveroa. Siirto, sähkövero ja myyjän marginaali maksavat silti, joten sähkön käyttö on harvoin ilmaista."
+      }
+    ]
+  },
+  "places": [],
+  "sources": [
+    {
+      "name": "Volton Technology OÜ",
+      "url": "https://public-data.volton.energy/",
+      "covers": {
+        "en": "The day-ahead exchange prices for Finland by the quarter hour. VAT and averages are added here",
+        "fi": "Suomen pörssisähkön vuorokausihinnat varttitunneittain. Arvonlisävero ja keskiarvot on laskettu täällä"
+      },
+      "licence": {
+        "en": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Volton says that it's based on Elering, Baltic Transparency Dashboard and ENTSO-E public data. The prices are made at the exchange, and it isn't settled whether everybody may pass them on",
+        "fi": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.fi). Volton kertoo aineiston perustuvan Eleringin, Baltic Transparency Dashboardin ja ENTSO-E:n julkisiin tietoihin. Hinnat muodostuvat sähköpörssissä, eikä ole varmaa, saako niitä jakaa vapaasti eteenpäin"
+      }
+    }
+  ],
+  "limits": {
+    "en": "Free, without an account, and shared by everyone. One internet address or network gets up to 200 requests a minute. All together get 1,000 an hour, and one gets at most half of what the others have left of them. The prices are the same for everyone, and they're read again only when newer ones could be out.",
+    "fi": "Maksuton, ilman tunnuksia ja kaikille yhteinen. Yhdestä IP-osoitteesta tai verkosta voi tehdä enintään 200 pyyntöä minuutissa. Kaikista yhteensä niitä voi tehdä enintään 1 000 tunnissa, ja yhdestä enintään puolet siitä, mitä muilta on jäänyt käyttämättä. Hinnat ovat kaikille samat, ja ne haetaan uudelleen vain, kun uusia voi olla julkaistu."
+  },
+  "cannot": {
+    "en": [
+      "Tell what's on your bill: the seller's margin, transfer and electricity tax come on top",
+      "Say anything of tomorrow before the exchange has published it: it makes no forecast",
+      "Tell prices from more than 7 days ago",
+      "Tell prices of other countries",
+      "Compare electricity contracts, or say which one to take",
+      "Turn anything on or off, or remember your contract or your devices"
+    ],
+    "fi": [
+      "Kertoa laskusi loppusummaa: päälle tulevat myyjän marginaali, sähkönsiirto ja sähkövero",
+      "Kertoa huomisen hintoja ennen kuin sähköpörssi on julkaissut ne: ennusteita se ei tee",
+      "Kertoa yli seitsemän päivää vanhoja hintoja",
+      "Kertoa muiden maiden hintoja",
+      "Vertailla sähkösopimuksia tai sanoa, mikä niistä kannattaa valita",
+      "Käynnistää tai sammuttaa laitteita eikä muistaa sopimustasi tai laitteitasi"
+    ]
+  },
+  "check": {
+    "tool": "electricity_prices",
+    "arguments": {},
+    "expect": [
+      "Today,",
+      "c/kWh with VAT",
+      "Source: Volton Technology"
+    ]
+  }
+}
