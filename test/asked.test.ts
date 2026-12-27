@@ -4,8 +4,8 @@ import { dayOf, momentOf, startOfWork, workOf } from "../src/asked.ts";
 import { sayMoment } from "../src/when.ts";
 
 const NOW = Date.parse("2027-02-10T18:20:00+02:00");
-const moment = (text: string | null | undefined, after = NOW, last = false) => {
-  const at = momentOf("ready_by", text, NOW, after, last);
+const moment = (text: string | null | undefined, after = NOW) => {
+  const at = momentOf("ready_by", text, NOW, after);
   return at === undefined ? undefined : sayMoment(at);
 };
 
@@ -39,10 +39,16 @@ describe("a time", () => {
     expect(() => moment(text)).toThrow(/^ready_by isn't a time that this understands\. Write it as 07:00, tomorrow 07:00 or 2026-12-28 07:00, in Finnish time\.$/);
   });
 
-  test("in the hour that comes twice is the first one to start, and the second one to be ready", () => {
+  test("in the hour that comes twice is the first one that's still to come", () => {
     const evening = Date.parse("2026-10-24T20:00:00+03:00");
-    expect(sayMoment(momentOf("from", "03:30", evening, evening)!)).toBe("Sun 25 October 03:30 (first)");
-    expect(sayMoment(momentOf("ready_by", "03:30", evening, evening, true)!)).toBe("Sun 25 October 03:30 (second)");
+    const between = Date.parse("2026-10-25T03:40:00+03:00");
+    const later = Date.parse("2026-10-25T03:40:00+02:00");
+    for (const what of ["from", "ready_by"]) for (const text of ["03:30", "2026-10-25 03:30"]) {
+      expect(sayMoment(momentOf(what, text, evening, evening)!)).toBe("Sun 25 October 03:30 (first)");
+      expect(sayMoment(momentOf(what, text, between, between)!)).toBe("Sun 25 October 03:30 (second)");
+    }
+    expect(sayMoment(momentOf("ready_by", "03:30", later, later)!)).toBe("Mon 26 October 03:30");
+    expect(sayMoment(momentOf("ready_by", "today 03:30", later, later)!)).toBe("Sun 25 October 03:30 (second)");
   });
 
   test("to start that has just passed is now, and one from this morning is tomorrow's", () => {
@@ -67,5 +73,9 @@ describe("the work", () => {
   test("needs a length, or what says it", () => {
     for (const work of [{}, { hours: 0 }, { kw: 11 }, { kwh: 22 }, { kwh: 22, kw: 0 }]) expect(() => workOf(work)).toThrow("Say how many hours it takes");
     expect(() => workOf({ hours: 5, kw: 11, kwh: 22 })).toThrow("11 kW for 5 hours is 55 kWh, and not 22");
+    // A tenth more or less is somebody's rounding
+    expect(workOf({ hours: 1, kw: 11, kwh: 10 }).kwh).toBe(10);
+    expect(workOf({ hours: 1, kw: 9, kwh: 10 }).kwh).toBe(10);
+    for (const kw of [11.1, 8.9]) expect(() => workOf({ hours: 1, kw, kwh: 10 })).toThrow("and not 10");
   });
 });

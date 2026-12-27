@@ -5,6 +5,7 @@ An MCP server that says what electricity costs on the exchange in Finland, and w
 ## Never
 
 - Let a price that isn't known look like one: never 0, never "none", never another day's. "Not out yet", "late" and "not known" are three answers, and each says when to ask again.
+- Say that a time is the cheapest, or that waiting doesn't pay, without saying in the same sentence when only a part of the time could be looked at. Later prices can be cheaper.
 - Give yesterday's prices as today's, whatever the feed does.
 - Say a price without its unit. All prices are in cents per kWh with VAT, but the feed has €/MWh without it.
 - Put a VAT rate anywhere but in the table in `src/vat.ts`, which has its source. VAT isn't added to a price below zero: `docs/sources.md` says why.
@@ -20,7 +21,7 @@ An MCP server that says what electricity costs on the exchange in Finland, and w
 
 Shared by both versions:
 
-- `src/when.ts`: days and times in Finland. `src/vat.ts`: from €/MWh to cents per kWh with VAT. `src/prices.ts`: averages, the cheapest time, the cheap and the dear part of a day. All of them are pure functions, and a price that isn't known is missing in the map.
+- `src/when.ts`: days and times in Finland. `src/vat.ts`: from €/MWh to cents per kWh with VAT. `src/prices.ts`: averages, the cheapest time, the cheap and the dear part of a day, against the median: a few very dear hours don't make the others cheap. All of them are pure functions, and a price that isn't known is missing in the map.
 - `src/data/volton.ts`: the feed: what's understood of it, and when it's read again: only when something newer could be in it. The feed's day is the market's, an hour later than Finland's, so the first hour of a day is there a day early: `isOut()` says whether a day is.
 - `src/data/gate.ts`: the only way to the feed: the limit of an hour, and the pause after a failure. `send.ts` sends.
 - `src/asked.ts`: what an assistant may write for a day, a time and an amount. `src/answers.ts`: what the tools say. `src/server.ts`: the tools and the instructions for assistants.

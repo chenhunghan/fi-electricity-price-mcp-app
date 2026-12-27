@@ -1,6 +1,6 @@
 /** The calculations, on made-up days. */
 import { describe, expect, test } from "vitest";
-import { average, cheapestPieces, cheapestRow, hoursOf, joined, parts, type Prices, quartersIn } from "../src/prices.ts";
+import { average, cheapestPieces, cheapestRow, hoursOf, joined, parts, type Prices } from "../src/prices.ts";
 import { HOUR, momentAt, QUARTER, type Span, startOf, wholeDay } from "../src/when.ts";
 
 const MINUTE = 60_000;
@@ -33,16 +33,21 @@ describe("the cheapest time in a row", () => {
     const prices = day((q) => (q >= 95 && q < 99 ? 1 : 5), DAY, 2);
     expect(cheapestRow(prices, HOUR, { from: at("18:00"), to: at("24:00") + 6 * HOUR })).toEqual({ from: at("23:45"), to: at("24:00") + 45 * MINUTE, price: 1 });
   });
+  test("can end at a quarter, or at the deadline, when that costs less than any start at a quarter", () => {
+    const prices = day((q) => (q === 40 ? 1 : q === 39 ? 3 : 9));
+    expect(cheapestRow(prices, 20 * MINUTE, { from: at("00:00"), to: at("24:00") })).toEqual({ from: at("09:55"), to: at("10:15"), price: 1.5 });
+    expect(cheapestRow(day((q) => 100 - q), 50 * MINUTE, { from: at("06:00"), to: at("09:10") })).toMatchObject({ from: at("08:20"), to: at("09:10") });
+  });
   test("is now, in the middle of a quarter, when that costs least", () => {
     const prices = day((q) => q);
     expect(cheapestRow(prices, HOUR, { from: at("10:07"), to: at("24:00") })).toMatchObject({ from: at("10:07"), to: at("11:07") });
   });
   test("is the earliest of those that cost the same, whatever the sums' last digits are", () => {
     expect(cheapestRow(day(() => 0.1), HOUR, { from: at("10:07"), to: at("24:00") })!.from).toBe(at("10:07"));
-    // 0.1 + 0.2 + 0.3 isn't 0.3 + 0.2 + 0.1 for a computer
-    const prices = day((q) => ([40, 41, 42].includes(q) ? [0.1, 0.2, 0.3][q - 40]! : [60, 61, 62].includes(q) ? [0.3, 0.2, 0.1][q - 60]! : 9));
+    // 1.1 + 2.2 + 0.3 isn't 0.3 + 2.2 + 1.1 for a computer
+    const prices = day((q) => ([40, 41, 42].includes(q) ? [1.1, 2.2, 0.3][q - 40]! : [60, 61, 62].includes(q) ? [0.3, 2.2, 1.1][q - 60]! : 9));
     expect(cheapestRow(prices, 3 * QUARTER, { from: at("00:00"), to: at("24:00") })!.from).toBe(at("10:00"));
-    const other = day((q) => ([40, 41, 42].includes(q) ? [0.3, 0.2, 0.1][q - 40]! : [60, 61, 62].includes(q) ? [0.1, 0.2, 0.3][q - 60]! : 9));
+    const other = day((q) => ([40, 41, 42].includes(q) ? [0.3, 2.2, 1.1][q - 40]! : [60, 61, 62].includes(q) ? [1.1, 2.2, 0.3][q - 60]! : 9));
     expect(cheapestRow(other, 3 * QUARTER, { from: at("00:00"), to: at("24:00") })!.from).toBe(at("10:00"));
   });
   test("never goes over a quarter that isn't known, though what's around it is cheapest", () => {
@@ -51,7 +56,7 @@ describe("the cheapest time in a row", () => {
   });
   test("ends in time, and isn't there when nothing fits", () => {
     const prices = day((q) => 100 - q);
-    expect(cheapestRow(prices, 2 * HOUR, { from: at("06:00"), to: at("09:10") })).toMatchObject({ from: at("07:00"), to: at("09:00") });
+    expect(cheapestRow(prices, 2 * HOUR, { from: at("06:00"), to: at("09:10") })).toMatchObject({ from: at("07:10"), to: at("09:10") });
     expect(cheapestRow(prices, 70 * MINUTE, { from: at("07:00"), to: at("08:10") })).toMatchObject({ from: at("07:00"), to: at("08:10") });
     expect(cheapestRow(prices, 71 * MINUTE, { from: at("07:00"), to: at("08:10") })).toBeUndefined();
     expect(cheapestRow(new Map(), HOUR, { from: at("07:00"), to: at("08:10") })).toBeUndefined();
@@ -59,14 +64,29 @@ describe("the cheapest time in a row", () => {
 });
 
 describe("the cheapest time in pieces", () => {
+  const spans = (...all: [string, string][]) => all.map(([a, b]) => ({ from: at(a), to: at(b) }));
+
   test("has the cheapest quarters in the order they come, the earlier ones of those that cost the same", () => {
     const prices = day((q) => (q === 10 ? -2 : [30, 31, 50, 70].includes(q) ? 0 : 4));
-    expect(cheapestPieces(prices, 4, wholeDay(DAY))).toEqual({ spans: [{ from: at("02:30"), to: at("02:45") }, { from: at("07:30"), to: at("08:00") }, { from: at("12:30"), to: at("12:45") }], price: -0.5 });
+    expect(cheapestPieces(prices, HOUR, wholeDay(DAY))).toEqual({ spans: spans(["02:30", "02:45"], ["07:30", "08:00"], ["12:30", "12:45"]), price: -0.5 });
   });
-  test("takes whole quarters that are known, and only so many as there are", () => {
+  test("the rest of this quarter, and the beginning of the last one, count for as long as they are", () => {
+    const prices = day((q) => ([40, 44].includes(q) ? 1 : 5));
+    expect(cheapestPieces(prices, 20 * MINUTE, { from: at("10:05"), to: at("11:10") })).toEqual({ spans: spans(["10:05", "10:15"], ["11:00", "11:10"]), price: 1 });
+    // All of the time there is
+    expect(cheapestPieces(prices, 65 * MINUTE, { from: at("10:05"), to: at("11:10") })!.spans).toEqual(spans(["10:05", "11:10"]));
+    expect(cheapestPieces(prices, 66 * MINUTE, { from: at("10:05"), to: at("11:10") })).toBeUndefined();
+  });
+  test("the dearest one is cut to the length that's left, on the side where it goes on", () => {
+    const one = (dear: number) => day((q) => (q === dear ? 2 : [40, 41].includes(q) ? 1 : 9));
+    expect(cheapestPieces(one(42), 40 * MINUTE, wholeDay(DAY))!.spans).toEqual(spans(["10:00", "10:40"]));
+    expect(cheapestPieces(one(39), 40 * MINUTE, wholeDay(DAY))!.spans).toEqual(spans(["09:50", "10:30"]));
+    expect(cheapestPieces(one(60), 40 * MINUTE, wholeDay(DAY))).toEqual({ spans: spans(["10:00", "10:30"], ["15:00", "15:10"]), price: 1.25 });
+  });
+  test("a quarter that isn't known is no piece", () => {
     const prices = day((q) => (q === 41 ? null : 1));
-    expect(cheapestPieces(prices, 2, { from: at("10:05"), to: at("11:05") })!.spans).toEqual([{ from: at("10:30"), to: at("11:00") }]);
-    expect(cheapestPieces(prices, 3, { from: at("10:05"), to: at("11:05") })).toBeUndefined();
+    expect(cheapestPieces(prices, 30 * MINUTE, { from: at("10:05"), to: at("11:05") })!.spans).toEqual(spans(["10:05", "10:15"], ["10:30", "10:50"]));
+    expect(cheapestPieces(prices, 46 * MINUTE, { from: at("10:05"), to: at("11:05") })).toBeUndefined();
   });
 });
 
@@ -90,7 +110,6 @@ describe("a slow and simple way finds the same", () => {
       const minutes = 1 + random(i % 5 ? 300 : 1_300);
       let best: { from: number; sum: number } | undefined;
       for (let start = span.from; start + minutes * MINUTE <= span.to; start += MINUTE) {
-        if (start !== span.from && start % QUARTER) continue;
         let sum: number | undefined = 0;
         for (let m = start; m < start + minutes * MINUTE && sum !== undefined; m += MINUTE) {
           const price = prices.get(m - (m % QUARTER));
@@ -107,31 +126,38 @@ describe("a slow and simple way finds the same", () => {
     expect(found).toBeLessThan(2_900);
   });
 
-  test("in pieces, by trying every choice, on 2,000 short times", () => {
-    let found = 0;
-    for (let i = 0; i < 2_000; i++) {
+  test("in pieces, by the cheapest minutes, on 5,000 pairs of days, and never dearer than in a row or at once", () => {
+    let [found, cheaper, rows] = [0, 0, 0];
+    for (let i = 0; i < 5_000; i++) {
       const { prices, span } = made(i);
-      span.to = Math.min(span.to, span.from + 11 * QUARTER);
-      const many = 1 + random(6);
-      const known = quartersIn(span).filter((q) => prices.has(q) && q + QUARTER <= span.to);
-      let best: number | undefined;
-      for (let choice = 0; choice < 2 ** known.length; choice++) {
-        const chosen = known.filter((_, n) => choice & (1 << n));
-        if (chosen.length !== many) continue;
-        const sum = chosen.reduce((n, q) => n + prices.get(q)!, 0);
-        if (best === undefined || sum < best) best = sum;
-      }
-      const quick = cheapestPieces(prices, many, span);
+      const minutes = 1 + random(i % 5 ? 300 : 1_300);
+      const all: number[] = [];
+      for (let m = span.from; m < span.to; m += MINUTE) all.push(prices.get(m - (m % QUARTER)) ?? NaN);
+      const known = all.filter((price) => !Number.isNaN(price)).sort((a, b) => a - b);
+      const best = known.length < minutes ? undefined : known.slice(0, minutes).reduce((a, b) => a + b, 0);
+      const quick = cheapestPieces(prices, minutes * MINUTE, span);
       expect([i, quick === undefined]).toEqual([i, best === undefined]);
-      if (!quick) continue;
+      const row = cheapestRow(prices, minutes * MINUTE, span);
+      if (!quick) {
+        expect(row).toBeUndefined();
+        continue;
+      }
       found++;
-      expect(quick.price * many).toBeCloseTo(best!, 8);
-      const taken = quick.spans.flatMap(quartersIn);
-      expect(taken).toHaveLength(many);
-      expect(taken.every((q) => known.includes(q))).toBe(true);
-      expect(taken.reduce((n, q) => n + prices.get(q)!, 0)).toBeCloseTo(best!, 8);
+      expect(quick.price * minutes).toBeCloseTo(best!, 6);
+      // What it says is as long and as dear as it says, inside the time, and in order
+      expect(quick.spans.reduce((n, s) => n + s.to - s.from, 0)).toBe(minutes * MINUTE);
+      expect(quick.spans.reduce((n, s) => n + (average(prices, s)! * (s.to - s.from)) / MINUTE, 0)).toBeCloseTo(best!, 6);
+      quick.spans.forEach((s, n) => expect(s.from >= (n ? quick.spans[n - 1]!.to + 1 : span.from) && s.to <= span.to && s.to > s.from).toBe(true));
+      const atOnce = average(prices, { from: span.from, to: span.from + minutes * MINUTE });
+      if (!row) continue;
+      rows++;
+      expect(quick.price).toBeLessThanOrEqual(row.price + 1e-9);
+      if (atOnce !== undefined && span.from + minutes * MINUTE <= span.to) expect(row.price).toBeLessThanOrEqual(atOnce + 1e-9);
+      if (quick.price < row.price - 1e-9) cheaper++;
     }
-    expect(found).toBeGreaterThan(800);
+    expect(found).toBeGreaterThan(2_500);
+    expect(rows).toBeGreaterThan(2_000);
+    expect(cheaper).toBeGreaterThan(1_000);
   });
 });
 
@@ -160,17 +186,33 @@ describe("the cheap and the dear part of a day", () => {
   const hours = (all: (number | undefined)[]) => all.map((price, i) => ({ at: startOf(DAY) + i * HOUR, price }));
   const times = (spans: Span[]) => spans.map((span) => [(span.from - startOf(DAY)) / HOUR, (span.to - startOf(DAY)) / HOUR]);
 
-  test("are the hours nearer to the lowest and to the highest than to the average", () => {
-    const { cheap, dear, apart } = parts(hours([2, 2, 6, 6, 12, 12, 6, 2]))!;
-    expect([times(cheap.spans), cheap.price, times(dear.spans), dear.price, apart]).toEqual([[[0, 2], [7, 8]], 2, [[4, 6]], 12, 10]);
+  const said = (all: (number | undefined)[]) => {
+    const { cheap, dear, others } = parts(hours(all), 1)!;
+    return { cheap: cheap && [times(cheap.spans), cheap.price], dear: dear && [times(dear.spans), dear.price], others };
+  };
+  const many = (n: number, price: number) => Array.from({ length: n }, () => price);
+
+  test("are the hours nearer to the lowest and to the highest than to the middle one", () => {
+    expect(said([2, 2, 6, 6, 12, 12, 6, 2])).toEqual({ cheap: [[[0, 2], [7, 8]], 2], dear: [[[4, 6]], 12], others: { low: 6, high: 6 } });
+    expect(said([0, 4, 8, 12])).toEqual({ cheap: [[[0, 1]], 0], dear: [[[3, 4]], 12], others: { low: 4, high: 8 } });
   });
-  test("one very dear hour doesn't make all the others cheap", () => {
-    const { cheap, dear } = parts(hours([2, 3, 10, 11, 60, 11, 10, 3]))!;
-    expect([times(cheap.spans), times(dear.spans)]).toEqual([[[0, 2], [7, 8]], [[4, 5]]]);
+  test("a very dear evening doesn't make all the others cheap", () => {
+    expect(said([...many(8, 6), ...many(8, 12), 9, 100, 100, 100, 9, 9, 9, 5])).toEqual({ cheap: [[[0, 8], [23, 24]], (8 * 6 + 5) / 9], dear: [[[17, 20]], 100], others: { low: 9, high: 12 } });
+    expect(said([...many(17, 6), 100, ...many(6, 6)])).toEqual({ cheap: undefined, dear: [[[17, 18]], 100], others: { low: 6, high: 6 } });
+  });
+  test("one cheap hour doesn't make all the others dear", () => {
+    expect(said([...many(3, 6.28), 1.25, ...many(20, 6.28)])).toEqual({ cheap: [[[3, 4]], 1.25], dear: undefined, others: { low: 6.28, high: 6.28 } });
+  });
+  test("a side has to be as far from the middle as is asked, by the numbers that are shown", () => {
+    expect(said([...many(9, 6), 5.01, 7])).toMatchObject({ cheap: undefined, dear: [[[10, 11]], 7] });
+    expect(said([...many(9, 6), 5, 6.99])).toMatchObject({ cheap: [[[9, 10]], 5], dear: undefined });
+    // For a computer 5.1 - 4.1 is less than 1
+    expect(said([...many(9, 5.1), 4.1])).toMatchObject({ cheap: [[[9, 10]], 4.1] });
+    expect(said([...many(9, 0.7), -0.3])).toMatchObject({ cheap: [[[9, 10]], -0.3] });
+    expect(said([5.1, 6, 6, 6.9])).toEqual({ cheap: undefined, dear: undefined, others: { low: 5.1, high: 6.9 } });
   });
   test("work with prices below zero, and without hours that aren't known", () => {
-    const { cheap, dear } = parts(hours([-5, -5, undefined, 0, 1]))!;
-    expect([times(cheap.spans), cheap.price, times(dear.spans)]).toEqual([[[0, 2]], -5, [[3, 5]]]);
-    expect(parts(hours([undefined]))).toBeUndefined();
+    expect(said([-5, -5, undefined, 0, 1, 1])).toEqual({ cheap: [[[0, 2]], -5], dear: [[[4, 6]], 1], others: { low: 0, high: 0 } });
+    expect(parts(hours([undefined]), 1)).toBeUndefined();
   });
 });
