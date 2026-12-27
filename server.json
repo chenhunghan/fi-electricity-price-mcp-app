@@ -1,0 +1,12 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.chenhunghan/fi-electricity-price-mcp-app",
+  "title": "Electricity price in Finland (unofficial, self-hosted)",
+  "description": "Finland's electricity exchange price: today, tomorrow, and the cheapest time to use it. You run it.",
+  "repository": {
+    "url": "https://github.com/chenhunghan/fi-electricity-price-mcp-app",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/chenhunghan/fi-electricity-price-mcp-app#readme",
+  "version": "0.0.0"
+}
