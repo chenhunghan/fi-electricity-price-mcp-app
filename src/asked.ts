@@ -1,6 +1,6 @@
 /** What an assistant asks, understood or refused. It may write a time in several ways, and sends an empty text, null or 0 for what it doesn't use. */
 import { Tell } from "./tell.ts";
-import { addDays, dateOf, type Day, HOUR, isDay, momentAt } from "./when.ts";
+import { addDays, clock, dateOf, type Day, HOUR, isDay, momentAt } from "./when.ts";
 
 type Text = string | null | undefined;
 type Amount = number | "" | null | undefined;
@@ -49,7 +49,13 @@ export function momentOf(what: string, text: Text, now: number, after: number): 
   return day || second > after ? second : momentAt(addDays(dateOf(after), 1), time);
 }
 /** When it may start. A time without a day that has passed within the last hour is now, and not tomorrow. */
-export const startOfWork = (text: Text, now: number): number => Math.max(now, momentOf("from", text, now, now - HOUR) ?? now);
+export function startOfWork(text: Text, now: number): number {
+  const at = momentOf("from", text, now, now - HOUR) ?? now;
+  const next = momentOf("from", text, now, now) ?? now;
+  // In the second of the two hours, the time of the first one is still to come once more
+  const isAgain = clock(now - HOUR) === clock(now) && next - at === HOUR;
+  return Math.max(now, isAgain ? next : at);
+}
 
 /** How long it takes, and how much electricity, when that's known */
 export function workOf({ hours, kw, kwh }: Work): { ms: number; kwh: number | undefined } {
