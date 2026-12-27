@@ -153,7 +153,10 @@ describe("the prices of a day", () => {
     expect(said).toContain("; 02: 1.51 1.63 1.76 1.88; 04: 1.25 ");
     expect(said).toContain("lowest 1.25 (04:00–04:15, 05:00–05:15)");
     expect(said).not.toContain("NOT ALL");
+    expect(said).toContain("\nOn Sun 28 March the clocks go from 03:00 to 04:00.\n");
     const autumn = await on("2026-10-25", "12:00");
+    expect(await autumn.answers.prices({})).toContain("\nOn Sun 25 October the clocks go from 04:00 back to 03:00, so that hour comes twice.\n");
+    expect(await autumn.answers.prices({ day: "yesterday" })).not.toContain("clocks");
     expect(await autumn.answers.prices({})).toContain(", 02: 1.69, 03 (first): 1.44, 03 (second): 1.44, 04: 2.70,");
     autumn.go("2026-10-25 03:10");
     autumn.clock.at += HOUR;
@@ -233,7 +236,7 @@ describe("the cheapest time", () => {
 
   test("a start that was asked for is compared with starting then", async () => {
     const at = await on(...EVENING);
-    expect(await at.answers.cheapest({ hours: 1, from: "20:00", ready_by: "23:30" })).toMatch(/^Cheapest 1 h in a row: Wed 10 February 22:30–23:30\..*\nStarting at once, Wed 10 February 20:00–21:00: 12\.74 c\/kWh\. Waiting saves 7\.53 c\/kWh\.\nLooked at: Wed 10 February 20:00 – Wed 10 February 23:30\./);
+    expect(await at.answers.cheapest({ hours: 1, from: "20:00", ready_by: "23:30" })).toMatch(/^Cheapest 1 h in a row: Wed 10 February 22:30–23:30\..*\nStarting at once, Wed 10 February 20:00–21:00: 12\.74 c\/kWh\. Waiting saves 7\.53 c\/kWh\.\nLooked at: Wed 10 February 20:00–23:30\./);
   });
 
   test("a saving too small to matter isn't one", async () => {
@@ -295,6 +298,8 @@ describe("the cheapest time", () => {
     expect(await autumn.answers.cheapest({ hours: 1.5, ready_by: "06:00" })).toMatch(/^Cheapest 1 h 30 min in a row: Sun 25 October 03:00 \(first\)–03:30 \(second\)\. On average 1\.40/);
     const spring = await on("2027-03-28", "02:20");
     expect(await spring.answers.cheapest({ hours: 3, ready_by: "07:00" })).toMatch(/^Cheapest 3 h in a row: now, Sun 28 March 02:20–06:20\./);
+    expect(await spring.answers.cheapest({ hours: 3, ready_by: "07:00" })).toContain("\nLooked at: Sun 28 March 02:20–07:00.\nOn Sun 28 March the clocks go from 03:00 to 04:00.\n");
+    expect(await spring.answers.cheapest({ hours: 1, from: "04:00" })).not.toContain("clocks");
   });
 
   test("is the same as counting it anew from the feed", async () => {

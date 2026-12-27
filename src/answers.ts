@@ -5,7 +5,7 @@ import { ANEW, BACK, HERE, isOut, type Known, SOURCE, USUAL, Volton } from "./da
 import { average, cheapestPieces, cheapestRow, hoursOf, joined, mean, parts, type Prices, quartersIn } from "./prices.ts";
 import { Tell } from "./tell.ts";
 import { percentOn, centsOf } from "./vat.ts";
-import { addDays, clock, dateOf, type Day, HOUR, momentAt, QUARTER, sayClock, sayDay, sayDays, sayLength, sayMoment, sayTimes, type Span, wholeDay } from "./when.ts";
+import { addDays, clock, dateOf, type Day, HOUR, momentAt, QUARTER, sayChange, sayClock, sayDay, sayDays, sayLength, sayMoment, sayTimes, type Span, wholeDay } from "./when.ts";
 
 const MINUTE = 60_000;
 /** When all hours are within this many c/kWh, none is worth waiting for: for 10 kWh it's 10 cents at most */
@@ -92,6 +92,7 @@ export class Answers {
       `${name}${sayDay(date)}: average ${say(averageOf(all))}${unit}, lowest ${sayExtreme(all, Math.min)}, highest ${sayExtreme(all, Math.max)}.`,
       sayParts(prices, whole, isToday ? now : undefined),
       below.length > 0 && `Below zero: ${sayOver(joined(below.map(({ at }) => at)), isToday ? now : undefined)}.`,
+      sayChange(whole),
       sayBefore(prices, date, averageOf(all)),
       isToday && (isOut(prices, tomorrow) ? sayTomorrow(prices, tomorrow) : sayNotOut(tomorrow, market)),
       quarters ? `By the quarter, four for each hour: ${sayQuarters(prices, whole)}.` : `By the hour (each the average of four quarters; the contract says which is billed): ${hoursOf(prices, whole).map(({ at, price }) => `${sayHour(at)}: ${price === undefined ? "?" : say(price)}`).join(", ")}.`,
@@ -140,7 +141,8 @@ export class Answers {
         : !in_pieces && row?.from === start
           ? "No later start is cheaper."
           : `Starting ${isNow ? "now" : "at once"}, ${sayDays([{ from: start, to: start + ms }])}: ${say(atOnce)} c/kWh${cost(atOnce)}. ${saySaving(atOnce, best.price, kwh)}`,
-      `Looked at: ${sayMoment(start)} – ${sayMoment(to)}${isShort ? ", all that's out" : ""}.`,
+      `Looked at: ${sayDays([looked])}${isShort ? ", all that's out" : ""}.`,
+      sayChange(looked),
       more,
       aboutPrices([dateOf(start), dateOf(to - 1)], best.price < 0),
       SOURCE,
