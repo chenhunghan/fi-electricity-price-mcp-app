@@ -206,8 +206,8 @@ describe("the cheap and the dear part of a day", () => {
   test("a side has to be as far from the middle as is asked, by the numbers that are shown", () => {
     expect(said([...many(9, 6), 5.01, 7])).toMatchObject({ cheap: undefined, dear: [[[10, 11]], 7] });
     expect(said([...many(9, 6), 5, 6.99])).toMatchObject({ cheap: [[[9, 10]], 5], dear: undefined });
-    // For a computer 5.1 - 4.1 is less than 1
-    expect(said([...many(9, 5.1), 4.1])).toMatchObject({ cheap: [[[9, 10]], 4.1] });
+    // For a computer 1.13 - 0.13 is less than 1
+    expect(said([...many(9, 1.13), 0.13])).toMatchObject({ cheap: [[[9, 10]], 0.13] });
     expect(said([...many(9, 0.7), -0.3])).toMatchObject({ cheap: [[[9, 10]], -0.3] });
     expect(said([5.1, 6, 6, 6.9])).toEqual({ cheap: undefined, dear: undefined, others: { low: 5.1, high: 6.9 } });
   });
