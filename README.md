@@ -85,6 +85,12 @@ For another assistant, add a local (stdio) MCP server there, with the command `n
 
 **To delete it,** run `node dist/index.js reset` in the folder, which deletes what it kept. Then remove the server from your assistant, and delete the folder.
 
+## A server for everybody
+
+The code also has a public server, which anyone can use without a PIN. Your own copy isn't one, and no setting makes it one. What's different there: there's nothing to sign in to and nothing to set, and everybody shares its limits. Its answers are the same as your own server's. It doesn't keep who asks or what: [SECURITY.md](SECURITY.md#the-public-server).
+
+How to run one is in [wrangler.public.jsonc](wrangler.public.jsonc).
+
 ## Suomeksi
 
 Palvelin kertoo Suomen pörssisähkön hinnan varttitunneittain: tänään, huomenna, kun hinnat on julkaistu, ja seitsemän viime päivän ajalta. Lisäksi se etsii halvimman ajan esimerkiksi pyykinpesulle tai auton lataukselle ja laskee, paljonko odottaminen säästää.
