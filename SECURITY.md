@@ -1,6 +1,6 @@
 # Security
 
-What this program protects, and what it can't, on [your own computer](#on-your-own-computer) and [on Cloudflare](#on-cloudflare).
+What this program protects, and what it can't, on [your own computer](#on-your-own-computer) and [on Cloudflare](#on-cloudflare), and what's different on [a public server](#the-public-server).
 
 ## Reporting a problem
 
@@ -49,6 +49,18 @@ The program has no address of its own: only the assistant that started it can ta
 - Cloudflare's logs are off for this Worker, and it writes nothing to them.
 
 **Updates.** With the update workflow, your server takes each new release of this repository. Whoever controls the repository can change what your server does.
+
+## The public server
+
+The code also has a second server, for everybody and without a sign-in (`src/public`). It's no part of your own copy, and no setting opens yours. What's different there:
+
+- **Anybody can ask it.** It has no PIN and no key, it knows nobody, and it gives everyone the same answers.
+- **It keeps nothing of what somebody asks, and not who asks.** In its storage are the prices, and when and how often it asked for them. That isn't encrypted: it's the same for everybody. It's in a Durable Object inside the EU. From the times, whoever runs the server can see that somebody asked then, but not who or what.
+- **To count requests it has internet addresses in memory only, for up to an hour.** One address gets 200 requests a minute. All together get 1,000 an hour, and one address at most half of what the others have left of them. IPv6 addresses that begin with the same 48 bits count as one.
+- **Its limits on Volton are the same as your own server's,** however many people ask: one reading serves everybody.
+- **The counts of requests begin anew when its object ends,** which Cloudflare does after some seconds without a request, and at each deployment. The count of how often Volton was asked doesn't.
+- **The limits aren't a protection against a flood.** A refused request costs a part of the day too, so whoever runs one has to set a limit in front of it, at Cloudflare (`wrangler.public.jsonc`). That one stops only an address that asks very often within seconds. Against slow requests from several addresses there's only the half share: a few leave enough for the others, but about a dozen can use up most of an hour, and then everybody else is refused for the rest of it.
+- **Another website can't ask it through your browser:** it takes only JSON, and gives no other site leave to send that.
 
 ## What the feed can do
 

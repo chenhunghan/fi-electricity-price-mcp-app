@@ -38,15 +38,25 @@ On Cloudflare, `src/worker`:
 - `wrangler.jsonc`: people's copies get resource ids written into it. Never rename a binding, the class or the objects "owner" and "keyring", and only add migrations.
 - `docs/update-fi-electricity-price-mcp-app.yml` is the update workflow for people's copies, which don't get `.github/`. The one in `.github/workflows` is the same file. A copy's workflow can't update itself, so its logic is in `scripts/merge-wrangler.mjs`.
 - No script named `build`: Cloudflare would run it before each deploy.
-- `durable.ts` and `address.ts`: what the object needs from Cloudflare, and the two addresses of a request.
+- `durable.ts` and `address.ts`: the little that both Workers need.
+
+For everybody, `src/public`: a second Worker, without a sign-in and with the same tools. Nobody's own copy has or needs it.
+
+- It's a Worker, a class and an object of its own (`wrangler.public.jsonc`, with how to deploy it), and never a setting of a person's own server: one mistake would open that. `test/worker/public/apart.test.ts` keeps them apart. The domain and the list that it's in stay out of this repository.
+- `public.json` (and `public.schema.json`) says what it is, in English and Finnish. The page, the server card and whoever lists the server take their texts from there.
+- `own.ts` has all that's only this project's: the limits' numbers, the source, and what the page says about what's kept. The other files, and their tests but `electricity.test.ts`, name no source, tool or town, so that another project can take them unchanged. Keep it so.
+- `index.ts` refuses what isn't JSON, and a list of several questions, before the object hears of it.
+- `limits.ts`: requests of a minute from one address, and of an hour from all, only in memory. One address gets half of what the others have left of the hour (`untilShare`). Never write an address to the storage, also not hashed, nor a row for a request: the free plan counts them.
+- `sharing.ts` can give each caller a share of a source, and note one of 64 groups for it. Nothing here uses that: the feed is `alike`, the same for everybody, and one reading serves all. It only makes the callers wait in turn.
+- What `noted` in `pages.ts`, `KEPT` in `own.ts` and `SECURITY.md` say about who's remembered, what's kept, and for how long, must stay exactly true. `noted` is only for what's true of every public server.
 
 ## When VAT changes
 
-Add a row to `RATES` in `src/vat.ts` with the day it begins, change the example in the README, and release it before that day: people's servers take a new release once a day.
+Add a row to `RATES` in `src/vat.ts` with the day it begins, change the texts that name it (the README; its tests say which), and release it before that day: people's servers take a new release once a day.
 
 ## Work
 
-- `npm run check`, `npm run lint`, `npm test`, `npm run build:local`, `npm run build:check` (the Worker's bundle and its size). `npx playwright install chromium` once.
+- `npm run check`, `npm run lint`, `npm test`, `npm run build:local`, `npm run build:check` (both Workers' bundles and their size). `npx playwright install chromium` once.
 - `PAGES_OUT=file` saves the pages that the tests see.
 - Two tools. Whatever a tool says must be the same in both versions: `test/worker/assistants.test.ts` asks both.
 - Answers are about 1,000 characters, and what matters comes first. By the quarter hour only when it's asked.
@@ -57,4 +67,4 @@ Add a row to `RATES` in `src/vat.ts` with the day it begins, change the example 
 - A pressed button says that its answer is on its way (`BUSY_SCRIPT` in `src/worker/html.ts`, on every page with a form). Every form must work without the script.
 - Exact versions in package.json, the newest MCP SDK, few packages.
 - `server.json` is the entry in the official MCP registry. The job `registry` in the release workflow sends it at each release (GitHub's sign-in, no token). It leads only to the README, and an entry can't be erased.
-- Comments only for a why that isn't obvious. Conventional commits: release-please makes the releases from them.
+- Comments only for a why that isn't obvious. Conventional commits: release-please makes the releases from them. A change to only the public server is `fix(public)` or `feat(public)`, so that it's released and whoever runs one can deploy it. People's own copies then get an update that changes nothing for them. `chore`, `refactor`, `test` and `docs` make no release.
