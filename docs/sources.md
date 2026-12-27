@@ -9,7 +9,7 @@ What was seen on 27 December 2026, with a handful of plain requests by hand.
 - JSON of about 50 KB: `schema_version`, `generated_at`, `meta` with `unit` ("EUR/MWh"), `resolution_minutes` (15), the source and the licence, and `rows` of `mtu_start` (the quarter's start in UTC) and `price_eur_mwh`, without VAT. By its description a price can be `null`.
 - It had 868 rows: from Finland's midnight seven days before to the end of what's published.
 - **The market's day is that of Central Europe,** an hour later than Finland's. So a Finnish day's first hour comes out with the day before. When the feed has 00:00 to 01:00 of a day, that day isn't out.
-- `generated_at` was 16:26:28 UTC. Its page says that it's made anew each hour. So nothing newer is looked for until an hour after that.
+- `generated_at` was 16:26:28 UTC, and an hour later 17:25:45. Its page says that it's made anew each hour. So nothing newer is looked for until an hour after that.
 - `ETag` works: with `If-None-Match` the same feed is a 304, also packed.
 - 0 is a real price: nine quarters of 27 December had it. None was below zero in what was seen, but Finland has such days.
 - An archive by day goes back to 2010. It isn't used.
@@ -17,7 +17,7 @@ What was seen on 27 December 2026, with a handful of plain requests by hand.
 
 ## When tomorrow comes
 
-The exchange publishes the next day at about 14:00 in Finland, a little before or after, and hours later when something goes wrong. With a feed that's made at about 26 minutes past each hour, a usual day's prices are there by about 14:30. That's what the answers say. The rhythm was seen on one afternoon only.
+The exchange publishes the next day at about 14:00 in Finland, a little before or after, and hours later when something goes wrong. With a feed that's made at about 26 minutes past each hour, a usual day's prices are there by about 14:30. That's what the answers say. The rhythm was seen twice, on one evening. That the feed of about 14:26 has tomorrow's prices wasn't seen.
 
 It's looked for from 13:45 on.
 
