@@ -1,6 +1,6 @@
 /** Days in Finland have 23, 24 or 25 hours. */
 import { describe, expect, test } from "vitest";
-import { addDays, clock, dateOf, HOUR, isDay, momentAt, QUARTER, sayClock, sayDay, sayDays, sayLength, sayMoment, sayTimes, startOf, wholeDay } from "../src/when.ts";
+import { addDays, clock, dateOf, HOUR, isDay, momentAt, QUARTER, sayChange, sayClock, sayDay, sayDays, sayLength, sayMoment, sayTimes, startOf, wholeDay } from "../src/when.ts";
 
 const at = (iso: string) => Date.parse(iso);
 const SPRING = "2027-03-28";
@@ -78,6 +78,19 @@ describe("a clock's time on a day", () => {
 
 describe("in words", () => {
   const span = (from: string, to: string) => ({ from: at(from), to: at(to) });
+
+  test("a change of the clocks is told only when it's within the time, not at its edge", () => {
+    const spring = "On Sun 28 March the clocks go from 03:00 to 04:00.";
+    const autumn = "On Sun 31 October the clocks go from 04:00 back to 03:00, so that hour comes twice.";
+    expect(sayChange(span("2027-03-28T00:45:00Z", "2027-03-28T01:15:00Z"))).toBe(spring);
+    expect(sayChange(span("2027-03-27T12:00:00Z", "2027-03-29T12:00:00Z"))).toBe(spring);
+    expect(sayChange(span("2027-03-28T00:00:00Z", "2027-03-28T01:00:00Z"))).toBeUndefined();
+    expect(sayChange(span("2027-03-28T01:00:00Z", "2027-03-28T02:00:00Z"))).toBeUndefined();
+    expect(sayChange(span("2027-10-31T00:45:00Z", "2027-10-31T01:15:00Z"))).toBe(autumn);
+    expect(sayChange(span("2027-10-30T23:00:00Z", "2027-10-31T01:00:00Z"))).toBeUndefined();
+    expect(sayChange(span("2027-10-31T01:00:00Z", "2027-10-31T03:00:00Z"))).toBeUndefined();
+    expect(sayChange(span("2027-06-24T00:00:00Z", "2027-06-26T00:00:00Z"))).toBeUndefined();
+  });
 
   test("a day, a moment and a length", () => {
     expect([sayDay("2026-12-28"), sayDay("2027-01-01"), sayDay("2027-02-28")]).toEqual(["Monday 28 December", "Friday 1 January", "Sunday 28 February"]);

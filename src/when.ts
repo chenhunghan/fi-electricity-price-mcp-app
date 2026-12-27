@@ -86,6 +86,16 @@ export function sayDays(spans: Span[]): string {
     })
     .join(", ");
 }
+/** When the clocks change in this time, two of its hours look like three, or like one */
+export function sayChange({ from, to }: Span): string | undefined {
+  for (let day = dateOf(from); startOf(day) < to; day = addDays(day, 1)) {
+    const whole = wholeDay(day);
+    const hours = (whole.to - whole.from) / HOUR;
+    const at = whole.from + (hours < 24 ? 3 : 4) * HOUR;
+    if (hours !== 24 && at > from && at < to) return `On ${short(day)} the clocks go from ${hours < 24 ? "03:00 to 04:00" : "04:00 back to 03:00, so that hour comes twice"}.`;
+  }
+  return undefined;
+}
 /** "2 h", "45 min", "1 h 15 min" */
 export function sayLength(ms: number): string {
   const minutes = Math.round(ms / 60_000);
