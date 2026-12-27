@@ -83,6 +83,6 @@ test("nothing is written down of who asked, or what, as its page and SECURITY.md
   for (const asked of ["7.77", "1.75", "04:56", "2019-08-07", "192.0.2.1", ` by `]) expect(saved, asked).not.toContain(asked);
   const text = await page(new Request("https://some.example.com/", { headers: { Accept: "text/markdown" } })).text();
   expect(text).toContain(KEPT.en);
-  expect([KEPT.en, KEPT.fi]).toEqual([expect.stringMatching(/so it never notes a group\..*What you ask isn't kept\.$/), expect.stringMatching(/ei koskaan merkitä muistiin\..*Kysymyksiäsi se ei säilytä\.$/)]);
+  expect([KEPT.en, KEPT.fi]).toEqual([expect.stringMatching(/What you ask isn't kept\.$/), expect.stringMatching(/Kysymyksiäsi se ei säilytä\.$/)]);
   expect(readFileSync("SECURITY.md", "utf8")).toContain("**It keeps nothing of what somebody asks,");
 });

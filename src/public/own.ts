@@ -23,8 +23,8 @@ export const SOURCES: { id: string; name: string; most: number; alike?: boolean 
 
 /** What the page says about what's kept, right after what's true of every public server */
 export const KEPT = {
-  en: "Here there's only one source, and it's asked the same for everybody, so it never notes a group. It keeps the prices, and when it asked for them. What you ask isn't kept.",
-  fi: "Tällä palvelimella on vain yksi lähde, ja haku on kaikille sama, joten osoiteryhmiä ei koskaan merkitä muistiin. Palvelin säilyttää hinnat ja tiedon siitä, milloin ne on haettu. Kysymyksiäsi se ei säilytä.",
+  en: "It keeps the prices, and when it asked for them. What you ask isn't kept.",
+  fi: "Palvelin säilyttää hinnat ja tiedon siitä, milloin ne on haettu. Kysymyksiäsi se ei säilytä.",
 };
 
 /** Makes a server for each request, with the same tools as a person's own */
