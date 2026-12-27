@@ -1,6 +1,6 @@
 {
   "name": "fi-electricity-price-mcp-app",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "MCP server for Finland's electricity exchange price: ask Claude, ChatGPT or another AI assistant when electricity is cheap or dear today and tomorrow, and when to run the dishwasher, the sauna or the car's charging. Pörssisähkön hinta tekoälyavustajalle. Unofficial. Runs on your own computer or your own Cloudflare Worker.",
   "keywords": [
