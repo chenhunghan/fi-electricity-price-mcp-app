@@ -131,7 +131,7 @@ const fi: Words = {
   copiedByHand: "Kopioin sen",
   settings: "Asetukset",
   whoMade: "Kuka tämän on tehnyt?",
-  unofficial: (version) => `Tämä ei ole Voltonin, Nord Poolin eikä minkään sähköyhtiön tekemä. Tämä lukee Voltonin julkaisemia hintatietoja. Versio ${version}.`,
+  unofficial: (version) => `Volton, Nord Pool tai mikään sähköyhtiö ei ole tehnyt tätä palvelinta. Se lukee Voltonin julkaisemat hintatiedot. Versio ${version}.`,
 
   enterPin: "Anna PIN-koodisi",
   pin: "Palvelimesi PIN-koodi",
