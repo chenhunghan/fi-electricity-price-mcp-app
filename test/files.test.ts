@@ -69,6 +69,28 @@ describe("the lock", () => {
     expect(await aloneIn(folder)("a.example", async () => "asked")).toBe("asked");
   });
 
+  test("is waited for by all who ask at the same time together, and not by one after the other", async () => {
+    const folder = temporaryFolder();
+    let go = (): void => undefined;
+    const elsewhere = locked(join(folder, LOCK), () => new Promise<void>((done) => (go = done)));
+    const start = Date.now();
+    vi.useFakeTimers({ toFake: ["Date"], now: start });
+    later(() => vi.useRealTimers());
+    const alone = aloneIn(folder);
+    const said: string[] = [];
+    const all = ["one", "two", "three"].map((name) => alone("a.example", async () => name).catch((err: Error) => said.push(err.message)));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(said).toEqual([]);
+    vi.setSystemTime(start + 25_001);
+    await new Promise((r) => setTimeout(r, 500));
+    const ended = said.length;
+    vi.setSystemTime(start + 100_000);
+    go();
+    await elsewhere;
+    await Promise.all(all);
+    expect(ended).toBe(3);
+  });
+
   test("that can't be had at all is a fault at once, not somebody else's turn", async () => {
     const file = join(temporaryFolder(), "one.lock");
     writeFileSync(file, "x".repeat(8192));

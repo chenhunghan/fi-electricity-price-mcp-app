@@ -60,10 +60,14 @@ export async function locked<T>(file: string, run: () => Promise<T>, waitMs = WA
   }
 }
 
-/** In turn within this process first, so that only another one is ever waited for at the lock. */
+/** In turn within this process first, so that only another one is ever waited for at the lock. The wait counts from when it was asked for, so nobody waits behind others who wait. */
 export function aloneIn(folder: string, waitMs = WAIT_MS): Alone {
   const inTurn = queues();
-  return (name, run) => inTurn(name, () => locked(join(folder, LOCK), run, waitMs));
+  return (name, run) => {
+    const end = Date.now() + waitMs;
+    // One whose time is over tries it once
+    return inTurn(name, () => locked(join(folder, LOCK), run, end - Date.now()));
+  };
 }
 
 class Damaged extends Tell {}
