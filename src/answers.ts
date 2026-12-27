@@ -172,14 +172,17 @@ interface At {
   at: number;
   price: number;
 }
-/** The price, and the times that have it: those that are still to come before those that are over */
+/** The price, and the times that have it */
 function sayExtreme(all: At[], pick: (...prices: number[]) => number, now?: number): string {
   const price = pick(...all.map((one) => one.price));
-  const spans = joined(all.filter((one) => one.price === price).map(({ at }) => at));
+  return `${say(price)} (${sayFew(joined(all.filter((one) => one.price === price).map(({ at }) => at)), now)})`;
+}
+/** A few of these times: those that are still to come before those that are over */
+function sayFew(spans: Span[], now?: number): string {
   const rest = spans.length - MOST_TIMES;
   const isOver = (span: Span): boolean => now !== undefined && span.to <= now;
   const told = spans.toSorted((a, b) => Number(isOver(a)) - Number(isOver(b)) || a.from - b.from).slice(0, MOST_TIMES).sort((a, b) => a.from - b.from);
-  return `${say(price)} (${sayOver(told, now)}${rest > 0 ? ` and ${rest} other times` : ""})`;
+  return `${sayOver(told, now)}${rest > 0 ? ` and ${rest} other times` : ""}`;
 }
 
 /** Each time, and today also whether it's over */
@@ -189,7 +192,9 @@ function sayParts(prices: Prices, day: Span, all: At[], now: number | undefined)
   const hours = hoursOf(prices, day);
   const found = parts(hours, EVEN);
   if (!found) return undefined;
-  const { cheap, dear, others } = found;
+  const { cheap, dear, others, middle } = found;
+  // A second peak beside a higher one isn't dear by its name, but nobody should walk into it
+  const peaks = others && round(others.high - middle) >= EVEN ? joined(hours.flatMap(({ at, price }) => (price !== undefined && round(price) === round(others.high) ? [at] : [])), HOUR) : [];
   const most = Math.max(...all.map(({ price }) => price));
   const left = hours.flatMap(({ at, price }) => {
     const own = all.filter((one) => one.at >= at && one.at < at + HOUR);
@@ -199,8 +204,8 @@ function sayParts(prices: Prices, day: Span, all: At[], now: number | undefined)
   return [
     cheap && `Cheap: ${sayOver(cheap.spans, now)}, on average ${say(cheap.price)}.`,
     dear && `Dear: ${sayOver(dear.spans, now)}, on average ${say(dear.price)}.`,
-    others && (cheap || dear ? `The other hours: ${say(others.low)}${say(others.low) === say(others.high) ? "" : ` to ${say(others.high)}`}.` : `The price hardly changes: all hours are within ${say(others.high - others.low)} of each other.`),
-    left.length > 0 && `Not among these, as a quarter of each isn't known: ${left.join(", ")}.`,
+    others && (cheap || dear ? `The other hours: ${say(others.low)}${say(others.low) === say(others.high) ? "" : ` to ${say(others.high)}`}${peaks.length ? ` (${sayFew(peaks, now)})` : ""}.` : `The price hardly changes: all hours are within ${say(others.high - others.low)} of each other.`),
+    left.length > 0 && `Not among these, as not all quarters of each are known: ${left.join(", ")}.`,
   ]
     .filter(Boolean)
     .join(" ");
