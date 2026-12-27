@@ -43,6 +43,8 @@ describe("the prices of a day", () => {
     // Small enough to be asked for every day
     expect(said.length).toBeLessThan(1_150);
     expect(await at.answers.prices({ day: "", quarters: "" })).toBe(said);
+    at.go("19:00");
+    expect(await at.answers.prices({})).toContain("highest 22.97 (18:45–19:00 (over)).");
   });
 
   test("tomorrow, and by the quarter only when that's asked", async () => {
@@ -423,6 +425,12 @@ describe("the cheapest time", () => {
     at.hosts.price = (t) => vat(t < momentAt("2027-02-10", "03:30") ? 1 : 50);
     for (const in_pieces of [false, true]) expect(await at.answers.cheapest({ hours: 1 / 3, in_pieces, ready_by: "23:00" })).toMatch(/^Cheapest 20 min in (a row|pieces): now, Wed 10 February 03:05–03:25\. .*\nNo later start is cheaper\.\nLooked/);
     expect(await at.answers.cheapest({ hours: 0.75, in_pieces: true, ready_by: "23:00" })).toMatch(/^Cheapest 45 min in pieces: now, Wed 10 February 03:05–03:50\./);
+  });
+
+  test("in pieces of which only the first is now, waiting with the others pays", async () => {
+    const at = await on("2027-02-10", "03:00");
+    at.hosts.price = (t) => vat([momentAt("2027-02-10", "03:00"), momentAt("2027-02-10", "05:00")].includes(t) ? 1 : 5);
+    expect(await at.answers.cheapest({ hours: 0.5, in_pieces: true, ready_by: "23:00" })).toMatch(/^Cheapest 30 min in pieces: Wed 10 February 03:00–03:15, 05:00–05:15\. .*\nIn a row: Wed 10 February 03:00–03:30, 3\.00 c\/kWh\.\nStarting now, .*: 3\.00 c\/kWh\. Waiting saves 2\.00 c\/kWh\.\n/);
   });
 
   test("a saving of 0.01 is told, and one that isn't shown isn't", async () => {

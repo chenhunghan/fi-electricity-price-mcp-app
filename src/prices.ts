@@ -56,8 +56,8 @@ export function cheapestPieces(prices: Prices, ms: number, { from, to }: Span): 
   for (const piece of known.sort((a, b) => a.price - b.price || a.from - b.from)) {
     if (left <= 0) break;
     const long = Math.min(piece.to - piece.from, left);
-    // Cut on the side where nothing goes on
-    const isEnd = taken.some((one) => one.from === piece.to) && !taken.some((one) => one.to === piece.from);
+    // Cut so that it goes on into the next one
+    const isEnd = taken.some((one) => one.from === piece.to);
     taken.push(isEnd ? { ...piece, from: piece.to - long } : { ...piece, to: piece.from + long });
     sum += piece.price * long;
     left -= long;

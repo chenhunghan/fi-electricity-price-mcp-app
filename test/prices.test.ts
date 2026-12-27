@@ -44,10 +44,10 @@ describe("the cheapest time in a row", () => {
   });
   test("is the earliest of those that cost the same, whatever the sums' last digits are", () => {
     expect(cheapestRow(day(() => 0.1), HOUR, { from: at("10:07"), to: at("24:00") })!.from).toBe(at("10:07"));
-    // 0.1 + 0.2 + 0.3 isn't 0.3 + 0.2 + 0.1 for a computer
-    const prices = day((q) => ([40, 41, 42].includes(q) ? [0.1, 0.2, 0.3][q - 40]! : [60, 61, 62].includes(q) ? [0.3, 0.2, 0.1][q - 60]! : 9));
+    // 1.1 + 2.2 + 0.3 isn't 0.3 + 2.2 + 1.1 for a computer
+    const prices = day((q) => ([40, 41, 42].includes(q) ? [1.1, 2.2, 0.3][q - 40]! : [60, 61, 62].includes(q) ? [0.3, 2.2, 1.1][q - 60]! : 9));
     expect(cheapestRow(prices, 3 * QUARTER, { from: at("00:00"), to: at("24:00") })!.from).toBe(at("10:00"));
-    const other = day((q) => ([40, 41, 42].includes(q) ? [0.3, 0.2, 0.1][q - 40]! : [60, 61, 62].includes(q) ? [0.1, 0.2, 0.3][q - 60]! : 9));
+    const other = day((q) => ([40, 41, 42].includes(q) ? [0.3, 2.2, 1.1][q - 40]! : [60, 61, 62].includes(q) ? [1.1, 2.2, 0.3][q - 60]! : 9));
     expect(cheapestRow(other, 3 * QUARTER, { from: at("00:00"), to: at("24:00") })!.from).toBe(at("10:00"));
   });
   test("never goes over a quarter that isn't known, though what's around it is cheapest", () => {
@@ -194,6 +194,7 @@ describe("the cheap and the dear part of a day", () => {
 
   test("are the hours nearer to the lowest and to the highest than to the middle one", () => {
     expect(said([2, 2, 6, 6, 12, 12, 6, 2])).toEqual({ cheap: [[[0, 2], [7, 8]], 2], dear: [[[4, 6]], 12], others: { low: 6, high: 6 } });
+    expect(said([0, 4, 8, 12])).toEqual({ cheap: [[[0, 1]], 0], dear: [[[3, 4]], 12], others: { low: 4, high: 8 } });
   });
   test("a very dear evening doesn't make all the others cheap", () => {
     expect(said([...many(8, 6), ...many(8, 12), 9, 100, 100, 100, 9, 9, 9, 5])).toEqual({ cheap: [[[0, 8], [23, 24]], (8 * 6 + 5) / 9], dear: [[[17, 20]], 100], others: { low: 9, high: 12 } });
@@ -205,6 +206,8 @@ describe("the cheap and the dear part of a day", () => {
   test("a side has to be as far from the middle as is asked, by the numbers that are shown", () => {
     expect(said([...many(9, 6), 5.01, 7])).toMatchObject({ cheap: undefined, dear: [[[10, 11]], 7] });
     expect(said([...many(9, 6), 5, 6.99])).toMatchObject({ cheap: [[[9, 10]], 5], dear: undefined });
+    // For a computer 5.1 - 4.1 is less than 1
+    expect(said([...many(9, 5.1), 4.1])).toMatchObject({ cheap: [[[9, 10]], 4.1] });
     expect(said([...many(9, 0.7), -0.3])).toMatchObject({ cheap: [[[9, 10]], -0.3] });
     expect(said([5.1, 6, 6, 6.9])).toEqual({ cheap: undefined, dear: undefined, others: { low: 5.1, high: 6.9 } });
   });
