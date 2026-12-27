@@ -248,7 +248,7 @@ describe("sizes", () => {
     const sizes: Record<string, number> = { tools: JSON.stringify(tools).length, instructions: client.getInstructions()!.length };
     for (const [name, args] of QUESTIONS) sizes[name] = Math.max(sizes[name] ?? 0, (await call(client, name, args)).length);
     if (process.env["SIZES"]) console.log(sizes);
-    for (const [what, most] of [["tools", 2_500], ["instructions", 1_300], ["prices", 1_400], ["cheapest_time", 800]] as const) expect(sizes[what], what).toBeLessThan(most);
+    for (const [what, most] of [["tools", 2_500], ["instructions", 1_300], ["prices", 1_400], ["cheapest_time", 950]] as const) expect(sizes[what], what).toBeLessThan(most);
   });
 });
 

@@ -16,13 +16,13 @@ Suomeksi: kysy tekoälyavustajalta, milloin pörssisähkö on halpaa tai kallist
 The day-ahead exchange price for Finland, for each quarter hour: today, tomorrow once it's out, and the last 7 days. An answer looks like this (the numbers are invented, and the end is left out):
 
 > Now, 18:15–18:30: 22.72 c/kWh with VAT. The hour from 18:00: 22.78.
-> Today, Wednesday 10 February: average 8.91, lowest 1.25 (03:00–03:15, 04:00–04:15), highest 22.97 (18:45–19:00).
-> Cheap: 00:00–06:00 (over), 23:00–24:00, on average 2.30. Dear: 17:00–20:00, on average 20.27.
+> Today, Wednesday 10 February: average 8.91, lowest 1.25 (03:00–03:15 (over), 04:00–04:15 (over)), highest 22.97 (18:45–19:00).
+> Cheap: 00:00–06:00 (over), 23:00–24:00, on average 2.30. Dear: 17:00–20:00, on average 20.27. The other hours: 6.46 to 15.25.
 
 - **The price is in cents per kWh with VAT**, 25.5 % since September 2024.
 - **It isn't your whole bill.** Your seller's margin, transfer and electricity tax come on top.
 - **With a fixed price, waiting saves nothing.** This is for contracts that follow the exchange price (pörssisähkö).
-- **Some contracts are billed by the hour, others by the quarter.** An hour's price is the average of its four quarters. The best start can be at a quarter past.
+- **Some contracts are billed by the hour, others by the quarter.** An hour's price is the average of its four quarters. The cheapest time goes by the quarters, so for a contract billed by the hour the best start can differ.
 - **Prices below zero are real.** They're shown without VAT, because then the seller charges nothing that VAT could be counted on. Some price sites add VAT there too, and show a little more below zero. Your seller's bill decides.
 - **Tomorrow's prices usually come at about 14:00,** sometimes hours late, and are here by about 14:30. Until then the answer says that they aren't out yet, never that there are none.
 
@@ -87,11 +87,12 @@ For another assistant, add a local (stdio) MCP server there, with the command `n
 
 ## Suomeksi
 
-Palvelin kertoo Suomen pörssisähkön hinnan varttitunneittain: tänään, huomenna, kun hinnat on julkaistu, ja seitsemän viime päivän ajalta. Lisäksi se etsii halvimman ajan esimerkiksi pyykinpesulle tai auton lataukselle ja laskee, paljonko odottaminen säästää.
+Palvelin kertoo Suomen pörssisähkön hinnan vartin tarkkuudella: tänään, huomenna, kun hinnat on julkaistu, ja seitsemän viime päivän ajalta. Lisäksi se etsii halvimman ajan esimerkiksi pyykinpesulle tai auton lataukselle ja laskee, paljonko odottaminen säästää.
 
 - **Hinnat ovat sentteinä kilowattitunnilta, ja niissä on mukana 25,5 prosentin arvonlisävero.** Päälle tulevat myyjän marginaali, sähkönsiirto ja sähkövero. Jos sähkösi on kiinteähintaista, odottaminen ei säästä mitään.
 - **Miinushinta näytetään ilman arvonlisäveroa.** Jotkin hintasivustot lisäävät veron siihenkin. Lopullisen hinnan näet laskustasi.
 - **Huomisen hinnat julkaistaan yleensä noin kello 14,** ja täällä ne ovat noin kello 14.30.
+- Hinnat ovat Voltonin avoimesta aineistosta (CC BY 4.0). Ei ole varmaa, saako niitä jakaa vapaasti eteenpäin.
 
 **Käyttöönotto Cloudflaressa** onnistuu puhelimellakin ja on ilmaista. Tarvitset Cloudflare- ja GitHub-tilin.
 
@@ -115,7 +116,8 @@ Details: [SECURITY.md](SECURITY.md).
 
 - **"Aren't out yet"** or **"are late"**: the exchange or the feed doesn't have tomorrow's prices yet. Ask again after the time that the answer names.
 - **"Aren't known"**: the feed couldn't be read, or has stopped. Yesterday's prices are never given as today's.
-- **"NOT ALL"**: the feed has no price for some quarters. The rest is there.
+- **"NOT ALL"**: the feed has no price for some quarters. The rest is there. The answer says when to ask again.
+- **"Among the prices known until"**: later prices aren't out yet, and could be cheaper.
 - **The price isn't the one on your bill**: see [what it knows](#what-it-knows). Prices are rounded to hundredths of a cent, and savings are estimates.
 - **You forgot your PIN**: in Cloudflare, open your Worker, then *Settings* → *Variables and Secrets*, and change `OWNER_PIN`.
 

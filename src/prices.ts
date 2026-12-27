@@ -28,35 +28,55 @@ export function average(prices: Prices, { from, to }: Span): number | undefined 
 }
 export const mean = (all: number[]): number => all.reduce((a, b) => a + b, 0) / all.length;
 
-/** The cheapest time of this length without a break. It begins at once or at a quarter, and of two that cost the same it's the earlier. */
+/**
+ * The cheapest time of this length without a break, and of two that cost the same the
+ * earlier. The price changes only at a quarter, so the best one begins at once or at a
+ * quarter, or ends at a quarter or at the deadline.
+ */
 export function cheapestRow(prices: Prices, ms: number, { from, to }: Span): Priced | undefined {
   let best: Priced | undefined;
-  for (const start of new Set([from, ...quartersIn({ from, to })])) {
-    if (start + ms > to) break;
+  const quarters = quartersIn({ from, to });
+  const starts = [from, ...quarters, ...quarters.map((at) => at - ms), to - ms].filter((at) => at >= from && at + ms <= to);
+  for (const start of new Set(starts.sort((a, b) => a - b))) {
     const price = average(prices, { from: start, to: start + ms });
     if (price !== undefined && (!best || price < best.price - SAME)) best = { from: start, to: start + ms, price };
   }
   return best;
 }
 
-/** So many of the cheapest whole quarters, in the order they come. Undefined when there aren't so many. */
-export function cheapestPieces(prices: Prices, many: number, { from, to }: Span): { spans: Span[]; price: number } | undefined {
-  const known = quartersIn({ from, to }).flatMap((at) => (prices.has(at) && at + QUARTER <= to ? [{ at, price: prices.get(at)! }] : []));
-  if (known.length < many) return undefined;
-  const cheapest = known.sort((a, b) => a.price - b.price || a.at - b.at).slice(0, many);
-  return { spans: joined(cheapest.map(({ at }) => at)), price: mean(cheapest.map(({ price }) => price)) };
+/**
+ * The cheapest quarters that make up this length, in the order they come. The first and
+ * the last one of the time count for as long as they're in it, and the dearest that's
+ * taken is cut to what's still needed. Undefined when there isn't so much.
+ */
+export function cheapestPieces(prices: Prices, ms: number, { from, to }: Span): { spans: Span[]; price: number } | undefined {
+  const known = quartersIn({ from: quarterOf(from), to }).flatMap((at) => (prices.has(at) ? [{ from: Math.max(at, from), to: Math.min(at + QUARTER, to), price: prices.get(at)! }] : []));
+  const taken: Priced[] = [];
+  let [left, sum] = [ms, 0];
+  for (const piece of known.sort((a, b) => a.price - b.price || a.from - b.from)) {
+    if (left <= 0) break;
+    const long = Math.min(piece.to - piece.from, left);
+    // Cut on the side where nothing goes on
+    const isEnd = taken.some((one) => one.from === piece.to) && !taken.some((one) => one.to === piece.from);
+    taken.push(isEnd ? { ...piece, from: piece.to - long } : { ...piece, to: piece.from + long });
+    sum += piece.price * long;
+    left -= long;
+  }
+  return left > 0 ? undefined : { spans: together(taken), price: sum / ms };
 }
 
-/** These quarters, or hours, as times without a break */
-export function joined(starts: number[], ms = QUARTER): Span[] {
+/** Times beside each other become one */
+function together(all: Span[]): Span[] {
   const spans: Span[] = [];
-  for (const from of starts.toSorted((a, b) => a - b)) {
+  for (const { from, to } of all.toSorted((a, b) => a.from - b.from)) {
     const last = spans.at(-1);
-    if (last?.to === from) last.to = from + ms;
-    else spans.push({ from, to: from + ms });
+    if (last?.to === from) last.to = to;
+    else spans.push({ from, to });
   }
   return spans;
 }
+/** These quarters, or hours, as times without a break */
+export const joined = (starts: number[], ms = QUARTER): Span[] => together(starts.map((from) => ({ from, to: from + ms })));
 
 /** A clock hour, and its price when all of its quarters are known */
 export interface Hour {
@@ -71,19 +91,30 @@ export interface Part {
   /** Of all of its hours */
   price: number;
 }
+const medianOf = (all: number[]): number => {
+  const sorted = all.toSorted((a, b) => a - b);
+  return mean([sorted[Math.floor((all.length - 1) / 2)]!, sorted[Math.floor(all.length / 2)]!]);
+};
+/** Prices are shown in hundredths of a cent, and compared as they're shown */
+export const round = (cents: number): number => Math.round(cents * 100) / 100;
+
 /**
- * The cheap and the dear part of a day: the hours that are nearer to the lowest than
- * to the average, and those nearer to the highest. So one hour of a very high price
- * doesn't make all others cheap.
+ * The cheap and the dear part of a day: the hours that are nearer to the lowest than to
+ * the median, and those nearer to the highest. The median, because a few very dear hours
+ * mustn't make all others cheap. A side is there only when its end is at least `least`
+ * away from the median. `others` are the hours in neither.
  */
-export function parts(hours: Hour[]): { cheap: Part; dear: Part; apart: number } | undefined {
+export function parts(hours: Hour[], least: number): { cheap: Part | undefined; dear: Part | undefined; others: { low: number; high: number } | undefined } | undefined {
   const known = hours.flatMap(({ at, price }) => (price === undefined ? [] : [{ at, price }]));
   if (!known.length) return undefined;
   const all = known.map(({ price }) => price);
-  const [low, middle, high] = [Math.min(...all), mean(all), Math.max(...all)];
-  const part = (isIn: (price: number) => boolean): Part => {
+  const [low, middle, high] = [Math.min(...all), medianOf(all), Math.max(...all)];
+  const isCheap = (p: number): boolean => round(middle - low) >= least && p <= (low + middle) / 2;
+  const isDear = (p: number): boolean => round(high - middle) >= least && p >= (middle + high) / 2;
+  const part = (isIn: (price: number) => boolean): Part | undefined => {
     const of = known.filter(({ price }) => isIn(price));
-    return { spans: joined(of.map(({ at }) => at), HOUR), price: mean(of.map(({ price }) => price)) };
+    return of.length ? { spans: joined(of.map(({ at }) => at), HOUR), price: mean(of.map(({ price }) => price)) } : undefined;
   };
-  return { cheap: part((p) => p <= (low + middle) / 2), dear: part((p) => p >= (middle + high) / 2), apart: high - low };
+  const rest = all.filter((p) => !isCheap(p) && !isDear(p));
+  return { cheap: part(isCheap), dear: part(isDear), others: rest.length ? { low: Math.min(...rest), high: Math.max(...rest) } : undefined };
 }

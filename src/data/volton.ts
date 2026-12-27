@@ -21,6 +21,8 @@ export const EARLIEST = "13:45";
 export const USUAL = "14:00";
 /** By then, a usual day's prices are in Volton's feed too, which is made anew each hour */
 export const HERE = "14:30";
+/** Clocks differ a little. A feed from further ahead doesn't say when it was made */
+const AHEAD = 5 * 60_000;
 /** The market's day is that of Central Europe, so it begins and ends an hour after Finland's */
 const LATER = HOUR;
 /** So many days before today are kept, which is what the feed has */
@@ -136,7 +138,8 @@ export class Volton {
         why = err.message;
       }
     }
-    return { prices: pricesOf(feed), made: feed.made, until: feed.until, ...(why && { why }) };
+    const made = feed.made !== undefined && feed.made <= this.gate.now() + AHEAD ? feed.made : undefined;
+    return { prices: pricesOf(feed), made, until: feed.until, ...(why && { why }) };
   }
 
   private async read(): Promise<Saved> {
