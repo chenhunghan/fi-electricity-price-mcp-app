@@ -32,7 +32,7 @@ test("knows nothing of where it's listed, and says what the source allows", () =
   for (const said of [licence.en, licence.fi]) expect(said).toMatch(/^CC BY 4\.0 \(.*Elering.*Baltic Transparency Dashboard.*ENTSO-E/);
   expect([licence.en, licence.fi]).toEqual([expect.stringContaining("it isn't settled whether everybody may pass them on"), expect.stringContaining("eikä ole varmaa, saako niitä jakaa vapaasti eteenpäin")]);
   expect(readFileSync("docs/sources.md", "utf8")).toContain("CC BY 4.0");
-  expect(about.sources[0]!.covers.fi).toBe("Suomen pörssisähkön hinnat vartin tarkkuudella, julkaistaan edellisenä päivänä. Arvonlisävero ja keskiarvot on laskettu tällä palvelimella");
+  expect(about.sources[0]!.covers.fi).toBe("Suomen pörssisähkön hinnat vartin tarkkuudella. Hinnat julkaistaan edellisenä päivänä. Arvonlisävero ja keskiarvot on laskettu tällä palvelimella");
   // One price for the whole of Finland
   expect(about.places).toEqual([]);
 });
